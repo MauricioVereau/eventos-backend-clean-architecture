@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  sql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sqlserver2022_eventos
+    ports:
+      - "1435:1433"
+    environment:
+      ACCEPT_EULA: "1"
+      MSSQL_SA_PASSWORD: "MyStrongPass123"
+      MSSQL_PID: "Developer"
+    volumes:
+      - sqlserverdata:/var/opt/mssql
+    networks:
+      - eventosnet
+
+  api:
+    build:
+      context: .
+      dockerfile: EventosBackend.Api/Dockerfile
+    container_name: eventosbackend_api
+    ports:
+      - "8080:8080"
+    depends_on:
+      - sql
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__ConexionSql=Server=localhost,1435;Database=BDEventos;User ID=SA;Password=MyStrongPass123;TrustServerCertificate=true;MultipleActiveResultSets=true
+    networks:
+      - eventosnet
+
+volumes:
+  sqlserverdata:
+
+networks:
+  eventosnet:
